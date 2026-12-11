@@ -126,6 +126,24 @@ class UnpackStoredEquilibrationData(Protocol):
 
         self.force_field_path = force_field_path
 
+    def can_merge(self, other, path_replacements=None):
+        """Determines whether this protocol can be merged with another.
+
+        Protocols with an undefined or empty ``simulation_data_path`` cannot be
+        merged, as an empty path represents missing stored data rather than a
+        shared data source.
+        """
+        if not super().can_merge(other, path_replacements):
+            return False
+
+        if self.simulation_data_path == UNDEFINED:
+            return False
+
+        return not (
+            isinstance(self.simulation_data_path, (list, tuple))
+            and len(self.simulation_data_path) == 0
+        )
+
 
 @workflow_protocol()
 class UnpackStoredSimulationData(Protocol):
@@ -215,3 +233,21 @@ class UnpackStoredSimulationData(Protocol):
         )
 
         self.force_field_path = force_field_path
+
+    def can_merge(self, other, path_replacements=None):
+        """Determines whether this protocol can be merged with another.
+
+        Protocols with an undefined or empty ``simulation_data_path`` cannot be
+        merged, as an empty path represents missing stored data rather than a
+        shared data source.
+        """
+        if not super().can_merge(other, path_replacements):
+            return False
+
+        if self.simulation_data_path == UNDEFINED:
+            return False
+
+        return not (
+            isinstance(self.simulation_data_path, (list, tuple))
+            and len(self.simulation_data_path) == 0
+        )
